@@ -13,7 +13,7 @@ double leftPos = 0;
 double rightPos = 0;
 
 void autoLiftControl(int targetPosition){
-    while(left_motors.get_position() != targetPosition && right_motors.get_position() != targetPosition){
+    while(((leftPos< targetPosition-20)||(leftPos > targetPosition+20))&&((rightPos < targetPosition -20)||(rightPos > targetPosition + 20))){
         leftPos = lLiftMotor.get_position();
         rightPos = rLiftMotor.get_position();
         double leftError = targetPosition - leftPos;
@@ -37,19 +37,23 @@ void autoLiftControl(int targetPosition){
 void matchAuton(void* param){
 //LIFT GOTTA BE AT THE BOTTOM OR ELSE WE"RE RUINED!!!!
 //also this zeroes the position
+    int a = 1;
+    int b = -1;
     rLiftMotor.tare_position();
     lLiftMotor.tare_position();
-    claw_engaged = false; //close claw
-    claw.set_value(claw_engaged);
-    chassis.setPose(0,0,26);
+    //chassis.setPose(0,0,-90);
     //starting is -52.6, -35 in abs coord
-    autoLiftControl(100);
-    chassis.moveToPoint(6.9, 14, 700);
-    pros::delay(200);
-    autoLiftControl(-40);
-    claw_engaged = true; //open claw
-    claw.set_value(claw_engaged);
-
+    
+    //chassis.moveToPoint(-12, 0, 1000);
+    /*
+    autoLiftControl(500);
+    chassis.turnToPoint(9,23,700);
+    chassis.moveToPoint(9, 23, 2000, {.maxSpeed = 80});
+    pros::delay(600);
+    autoLiftControl(0);
+    //claw_engaged = true; //open claw
+    claw.set_value(true);
+    */
 
     //motto ganbare lillian
 
