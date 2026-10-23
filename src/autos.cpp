@@ -58,3 +58,60 @@ void matchAuton(void* param){
     //motto ganbare lillian
 
 }
+
+void scuffedSkills(void* param){
+    rLiftMotor.tare_position();
+    lLiftMotor.tare_position();
+    chassis.setPose(0, 0, 90);
+    autoLiftControl(500);
+    //starting is -56. -59 in abs coord
+    chassis.moveToPoint(10.5, 4.5, 1000);
+    chassis.turnToHeading(25, 1000);
+    autoLiftControl(0);
+    claw_engaged = true; //open claw
+    claw.set_value(true);
+    pros::delay(500);
+    claw_engaged = false; //close claw
+    claw.set_value(false);
+    autoLiftControl(500);
+    //first
+    chassis.moveToPoint(4, -21, 1000);
+    chassis.turnToHeading(90, 1000);
+    pros::delay(1000);
+    chassis.moveToPoint(10.5, 4.5, 1000);
+    chassis.turnToHeading(25, 1000);
+    autoLiftControl(0);
+    claw_engaged = true; //open claw
+    claw.set_value(true);
+    pros::delay(500);
+    claw_engaged = false; //close claw
+    claw.set_value(false);
+    autoLiftControl(500);
+    //second
+    chassis.moveToPoint(4, -21, 1000);
+    chassis.turnToHeading(90, 1000);
+    pros::delay(1000);
+    chassis.moveToPoint(10.5, 4.5, 1000);
+    chassis.turnToHeading(25, 1000);
+    autoLiftControl(0);
+    claw_engaged = true; //open claw
+    claw.set_value(true);
+    pros::delay(500);
+    claw_engaged = false; //close claw
+    claw.set_value(false);
+    autoLiftControl(500);
+    //third
+    chassis.moveToPoint(4, -21, 1000);
+    chassis.turnToHeading(90, 1000);
+    pros::delay(1000);
+    chassis.moveToPoint(10.5, 4.5, 1000);
+    chassis.turnToHeading(25, 1000);
+    autoLiftControl(0);
+    claw_engaged = true; //open claw
+    claw.set_value(true);
+    pros::delay(500);
+    claw_engaged = false; //close claw
+    claw.set_value(false);
+    autoLiftControl(500);
+    chassis.moveToPoint(4, -21, 1000);
+}
