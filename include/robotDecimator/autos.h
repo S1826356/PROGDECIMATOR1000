@@ -1,5 +1,10 @@
 #include "main.h"
 #include "lemlib/api.hpp"
 
-void autoLiftControl(int tung);
+#include <cstdint>
+
+void setAutoLiftTarget(int targetPosition);
+void waitForAutoLift(std::uint32_t timeoutMs);
+void autoLiftControl(int targetPosition);
 void matchAuton(void* param);
+void scuffedSkills(void* param);

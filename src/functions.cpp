@@ -56,7 +56,7 @@ if (rLiftMotor.tare_position() == PROS_ERR ||
         //safety net, if it goes above it returns the maximum, it it goes below it returns the minimum
         targetPosition = safety(
             targetPosition + targetDirection * targetRateDegreesPerSecond * dt,
-            -60.0,
+            -45.0,
             maximumTargetDegrees
         );
 
@@ -100,7 +100,7 @@ if (rLiftMotor.tare_position() == PROS_ERR ||
 
         rLiftMotor.move_voltage(static_cast<std::int32_t>(rightOutput));
         lLiftMotor.move_voltage(static_cast<std::int32_t>(leftOutput));
-
+        
         prevLeftPos = leftPos;
         prevRightPos = rightPos;
         pros::delay(dt*1000);
@@ -124,15 +124,23 @@ if (rLiftMotor.tare_position() == PROS_ERR ||
 void toggleClaw(void* param){
     while(true){
         if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)){
-            pros::lcd::print(2, "i hate this");
             claw_engaged = !claw_engaged;
             claw.set_value(claw_engaged);
-            pros::lcd::print(3, "Claw Engaged: %s", claw_engaged ? "true" : "false");
             pros::delay(10);
         }
         pros::delay(100);
         }
     }
 
+void flipClaw(void* param){
+    while(true){
+        if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
+            flip_engaged = !flip_engaged;
+            flip.set_value(flip_engaged);
+            pros::delay(10);
+        }
+        pros::delay(100);
+        }
+    }
 
     

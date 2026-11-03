@@ -5,7 +5,7 @@
 
 lemlib::Drivetrain drivetrain(&left_motors,
                               &right_motors,
-                              14, // 12.5-ish track width
+                              14.5, // 14.5 track width
                               lemlib::Omniwheel::OLD_325,
                               360,
                               2);
@@ -17,9 +17,9 @@ lemlib::OdomSensors sensors(nullptr,
                             &imu);
 
 // lateral PID controller
-lemlib::ControllerSettings lateral_controller(12, // proportional gain (kP)
+lemlib::ControllerSettings lateral_controller(8, // proportional gain (kP)
                                               0, // integral gain (kI)
-                                              50, // derivative gain (kD)
+                                              15, // derivative gain (kD)
                                               0, // anti windup
                                               0, // small error range, in inches
                                               0, // small error range timeout, in milliseconds
@@ -29,7 +29,7 @@ lemlib::ControllerSettings lateral_controller(12, // proportional gain (kP)
 );
 
 // angular PID controller
-lemlib::ControllerSettings angular_controller(1.75, // proportional gain (kP)
+lemlib::ControllerSettings angular_controller(3.01, // proportional gain (kP)
                                               0, // integral gain (kI)
                                               19.2, // derivative gain (kD)
                                               0, // anti windup

@@ -12,7 +12,9 @@ void initialize(){
 }
 
 void autonomous(){
-    matchAuton(nullptr);
+    //matchAuton(nullptr);
+    scuffedSkills(nullptr);
+
 }
 
 void opcontrol() {
@@ -23,6 +25,7 @@ void opcontrol() {
     pros::Task driveTask(drive, nullptr, "Drive Task");
     pros::Task dr4bControlTask(dr4bControl, nullptr, "DR4B Control");
     pros::Task toggleClawTask(toggleClaw, nullptr, "Toggle Claw");
+    pros::Task flipClawTask(flipClaw, nullptr, "Flip Claw");
 
     while (true) {
         pros::delay(20);

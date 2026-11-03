@@ -3,35 +3,78 @@
 #include "robotDecimator/constants.h"
 #include "robotDecimator/setup.h"
 
+#include <atomic>
+#include <cmath>
 #include <cstdint>
 
-double leftInt = 0.0;
-double rightInt = 0.0;
-double prevLeftPos = 0.0;
-double prevRightPos = 0.0;
-double leftPos = 0;
-double rightPos = 0;
+namespace {
+std::atomic<int> autonomousLiftTarget{0};
 
-void autoLiftControl(int targetPosition){
-    while(((leftPos< targetPosition-20)||(leftPos > targetPosition+20))&&((rightPos < targetPosition -20)||(rightPos > targetPosition + 20))){
-        leftPos = lLiftMotor.get_position();
-        rightPos = rLiftMotor.get_position();
-        double leftError = targetPosition - leftPos;
-        double rightError = targetPosition - rightPos;
-        double leftVelocity = (leftPos - prevLeftPos) / dt;
-        double rightVelocity = (rightPos - prevRightPos) / dt;
+void autonomousLiftTask(void*) {
+    double leftInt = 0.0;
+    double rightInt = 0.0;
+    double prevLeftPos = lLiftMotor.get_position();
+    double prevRightPos = rLiftMotor.get_position();
+    int previousTarget = autonomousLiftTarget.load();
+//summertime sadness more like OVERRRIDE SADNESS
+    while (true) {
+        const int target = autonomousLiftTarget.load();
+        if (target != previousTarget) {
+            leftInt = 0.0;
+            rightInt = 0.0;
+            previousTarget = target;
+        }
 
-        double leftInt = leftInt + leftError * dt;
-        double rightInt = rightInt + rightError * dt;
+        const double leftPos = lLiftMotor.get_position();
+        const double rightPos = rLiftMotor.get_position();
+        const double leftError = target - leftPos;
+        const double rightError = target - rightPos;
+        const double leftVelocity = (leftPos - prevLeftPos) / dt;
+        const double rightVelocity = (rightPos - prevRightPos) / dt;
 
-        double leftOutput =  kP * leftError + kI * leftInt - kD * leftVelocity;
-        double rightOutput = kP * rightError + kI * rightInt - kD * rightVelocity;
+        leftInt = std::fmax(-maximumIntegral,
+                            std::fmin(maximumIntegral, leftInt + leftError * dt));
+        rightInt = std::fmax(-maximumIntegral,
+                             std::fmin(maximumIntegral, rightInt + rightError * dt));
+
+        const double leftOutput = std::fmax(-maximumVoltage,
+            std::fmin(maximumVoltage, kP * leftError + kI * leftInt - kD * leftVelocity));
+        const double rightOutput = std::fmax(-maximumVoltage,
+            std::fmin(maximumVoltage, kP * rightError + kI * rightInt - kD * rightVelocity));
         rLiftMotor.move_voltage(static_cast<std::int32_t>(rightOutput));
         lLiftMotor.move_voltage(static_cast<std::int32_t>(leftOutput));
+
         prevLeftPos = leftPos;
         prevRightPos = rightPos;
-        pros::delay(dt*1000); //delay for 10 ms
+        pros::delay(dt * 1000);
     }
+}
+
+pros::Task& getAutonomousLiftTask() {
+    static pros::Task task(autonomousLiftTask, nullptr, "Autonomous Lift");
+    return task;
+}
+}
+
+void setAutoLiftTarget(int targetPosition) {
+    getAutonomousLiftTask();
+    autonomousLiftTarget.store(targetPosition);
+}
+
+void waitForAutoLift(std::uint32_t timeoutMs) {
+    const std::uint32_t startTime = pros::millis();
+    const int target = autonomousLiftTarget.load();
+
+    while (pros::millis() - startTime < timeoutMs &&
+           (std::abs(lLiftMotor.get_position() - target) > 20.0 ||
+            std::abs(rLiftMotor.get_position() - target) > 20.0)) {
+        pros::delay(static_cast<std::uint32_t>(dt * 1000));
+    }
+}
+
+void autoLiftControl(int targetPosition) {
+    setAutoLiftTarget(targetPosition);
+    waitForAutoLift(1000);
 }
 
 void matchAuton(void* param){
@@ -59,59 +102,18 @@ void matchAuton(void* param){
 
 }
 
-void scuffedSkills(void* param){
+void scuffedSkills(void* param){ //practice
     rLiftMotor.tare_position();
     lLiftMotor.tare_position();
-    chassis.setPose(0, 0, 90);
-    autoLiftControl(500);
-    //starting is -56. -59 in abs coord
-    chassis.moveToPoint(10.5, 4.5, 1000);
-    chassis.turnToHeading(25, 1000);
-    autoLiftControl(0);
-    claw_engaged = true; //open claw
-    claw.set_value(true);
-    pros::delay(500);
-    claw_engaged = false; //close claw
-    claw.set_value(false);
-    autoLiftControl(500);
-    //first
-    chassis.moveToPoint(4, -21, 1000);
-    chassis.turnToHeading(90, 1000);
+    //0,0 is -60.5, 7.4, 160
+    chassis.setPose(0,0,160);
+    setAutoLiftTarget(500);
+    chassis.moveToPoint(10,-26,1000, {.maxSpeed = 80});
+    pros::delay(1200);
+    setAutoLiftTarget(0);
     pros::delay(1000);
-    chassis.moveToPoint(10.5, 4.5, 1000);
-    chassis.turnToHeading(25, 1000);
-    autoLiftControl(0);
     claw_engaged = true; //open claw
-    claw.set_value(true);
-    pros::delay(500);
-    claw_engaged = false; //close claw
-    claw.set_value(false);
-    autoLiftControl(500);
-    //second
-    chassis.moveToPoint(4, -21, 1000);
-    chassis.turnToHeading(90, 1000);
-    pros::delay(1000);
-    chassis.moveToPoint(10.5, 4.5, 1000);
-    chassis.turnToHeading(25, 1000);
-    autoLiftControl(0);
-    claw_engaged = true; //open claw
-    claw.set_value(true);
-    pros::delay(500);
-    claw_engaged = false; //close claw
-    claw.set_value(false);
-    autoLiftControl(500);
-    //third
-    chassis.moveToPoint(4, -21, 1000);
-    chassis.turnToHeading(90, 1000);
-    pros::delay(1000);
-    chassis.moveToPoint(10.5, 4.5, 1000);
-    chassis.turnToHeading(25, 1000);
-    autoLiftControl(0);
-    claw_engaged = true; //open claw
-    claw.set_value(true);
-    pros::delay(500);
-    claw_engaged = false; //close claw
-    claw.set_value(false);
-    autoLiftControl(500);
-    chassis.moveToPoint(4, -21, 1000);
+    claw.set_value(claw_engaged);
+
+
 }

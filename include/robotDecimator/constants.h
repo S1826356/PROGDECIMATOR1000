@@ -9,6 +9,7 @@ extern pros::Imu imu;
 extern pros::Motor rLiftMotor;
 extern pros::Motor lLiftMotor;
 extern pros::adi::Port claw;
+extern pros::adi::Port flip;
 
 extern double dt;
 extern double targetPosition;
@@ -20,3 +21,4 @@ extern double kD;
 extern double maximumIntegral;
 extern double maximumVoltage;
 extern bool claw_engaged;
+extern bool flip_engaged;
