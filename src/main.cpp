@@ -7,18 +7,21 @@
 
 void initialize(){
     pros::lcd::initialize();
+    rLiftMotor.tare_position();
+    lLiftMotor.tare_position();
     chassis.calibrate();
     pros::delay(20);
 }
 
 void autonomous(){
     //matchAuton(nullptr);
-    scuffedSkills(nullptr);
+    //scuffedSkills(nullptr);
 
 }
 
 void opcontrol() {
     pros::lcd::initialize();
+    disableAutoLiftControl();
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
     pros::delay(200);
 

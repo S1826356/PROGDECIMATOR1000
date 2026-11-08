@@ -27,21 +27,11 @@ double safety(double value, double lower, double upper) {
 
 void dr4bControl(void* param) {
 
-//LIFT GOTTA BE AT THE BOTTOM OR ELSE WE"RE RUINED!!!!
-//also this zeroes the position
-if (rLiftMotor.tare_position() == PROS_ERR ||
-        lLiftMotor.tare_position() == PROS_ERR){
-        rLiftMotor.move_voltage(0);
-        lLiftMotor.move_voltage(0);
-        pros::lcd::print(0, "Lift encoder zeroing failed");
-        return;
-    }
-
-    targetPosition = 0.0;
+    targetPosition = lLiftMotor.get_position();
     double leftInt = 0.0;
     double rightInt = 0.0;
-    double prevLeftPos = 0.0;
-    double prevRightPos = 0.0;
+    double prevLeftPos = lLiftMotor.get_position();
+    double prevRightPos = rLiftMotor.get_position();
     double dt = 0.01; //dt is in seconds, so this is 10ms
 
     while (true) {
