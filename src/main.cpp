@@ -14,6 +14,7 @@ void opcontrol() {
 
     pros::Task clawTask(clawTest, nullptr, "Claw Task");
     pros::Task driveTask(driveTest, nullptr, "Drive Task");
+    pros::Task dr4bTask(dr4bControl, nullptr, "DR4B Task");
 
 
 }
