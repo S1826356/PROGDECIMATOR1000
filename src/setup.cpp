@@ -15,7 +15,6 @@ lemlib::OdomSensors sensors(nullptr,
                             nullptr,
                             nullptr,
                             &imu);
-
 // lateral PID controller
 lemlib::ControllerSettings lateral_controller(8, // proportional gain (kP)
                                               0, // integral gain (kI)
@@ -52,7 +51,7 @@ lemlib::ExpoDriveCurve steer_curve(5, // joystick deadband out of 127
                                   1.030 // expo curve gain
 );
 
-// create the chassis
+//create the chassis
 lemlib::Chassis chassis(drivetrain,
                         lateral_controller,
                         angular_controller,

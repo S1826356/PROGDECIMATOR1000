@@ -1,7 +1,6 @@
-#include "main.h"
 #include "lemlib/api.hpp"
 
-void dr4bControl(void* param);
-void toggleClaw(void* param);
-void drive(void* param);
-void flipClaw(void* param);
+
+void driveTest(void * param);
+void clawTest(void * param);
+void dr4bControl(void * param);

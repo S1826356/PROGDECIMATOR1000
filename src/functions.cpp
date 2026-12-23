@@ -110,27 +110,3 @@ void dr4bControl(void* param) {
         pros::delay(10);*/
 }
 }
-
-void toggleClaw(void* param){
-    while(true){
-        if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)){
-            claw_engaged = !claw_engaged;
-            claw.set_value(claw_engaged);
-            pros::delay(10);
-        }
-        pros::delay(100);
-        }
-    }
-
-void flipClaw(void* param){
-    while(true){
-        if(controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-            flip_engaged = !flip_engaged;
-            flip.set_value(flip_engaged);
-            pros::delay(10);
-        }
-        pros::delay(100);
-        }
-    }
-
-    
